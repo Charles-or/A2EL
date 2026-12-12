@@ -1,5 +1,7 @@
 # 👁️ A2EL
 
+[简体中文](README.md) | [English](README.en.md)
+
 ![Release](https://img.shields.io/github/v/release/Charles-or/A2EL)
 ![Downloads](https://img.shields.io/github/downloads/Charles-or/A2EL/total)
 ![License](https://img.shields.io/github/license/Charles-or/A2EL)
@@ -18,10 +20,6 @@
   <img src="docs/images/tile-panel.png" width="30%" alt="磁贴长按面板" />
 </p>
 -->
-
-## 为什么做它
-
-20-20-20 原则听起来简单，难的是「记得」。市面上的护眼提醒要么按墙钟时间死板地弹（你明明没在看手机），要么要注册账号、要联网。A2EL 只做一件事：**认真统计你真正盯着屏幕的时间**，到点用岛式通知轻轻提醒一下，不打扰、不联网、不用注册。
 
 ## ✨ 功能
 
@@ -51,13 +49,19 @@
 - 数据只存本地，备份/恢复用 JSON 文件
 - 可选 root/Shizuku 增强（开机自启），核心功能不依赖
 
+## 为什么做它
+
+20-20-20 原则听起来简单，难的是「记得」。做了近视手术的我想要让自己使用手机时注意休息和尽量减缓疲劳，在手机里查找相关功能发现：Android系统做到了用眼时长统计，却没有做出遵循20-20-20原则的提醒功能（至于为什么不做好像不是我能够解释的...），注意到这点之后我便使用 Muse 协助我开发此简易应用。经过不断的自用调试和优化决定发出来供大家使用。A2EL 只做一件事：**统计你盯着屏幕的时间**，到点用岛式通知轻轻提醒一下，不打扰、不联网、不用注册。
+
+## 可用性
+- 系统要求：Android 12+
+- 岛式呈现：Android 16 QPR1+（Live Update）
+此应用理论上在所有拥有Live Update机制的安卓系统上可拥有最佳体验。
+本人实际测试设备为搭载HyperOS 4 (Android 17)的Xiaomi 17。
+
 ## 📦 下载
 
 到 [Releases](https://github.com/Charles-or/A2EL/releases) 下载最新 APK 安装即可。
-
-- 系统要求：Android 12+
-- 岛式呈现：Android 16 QPR1+（Live Update）；HyperOS 3/4 优先适配
-- 建议在系统设置里允许通知、精确闹钟，并把 A2EL 加入电池优化白名单，提醒才准时
 
 ## 🔒 权限说明
 
@@ -90,12 +94,9 @@ Release 签名需自备密钥（根目录 `keystore.properties`，已 gitignore�
 
 ## ☕ 赞助 / Support
 
-A2EL 免费开源、无广告、无联网。如果它帮到了你，欢迎请作者喝杯咖啡 (´꒳`)
+如果它帮到了你，欢迎请作者吃点小零食 (´꒳`)
 
 [爱发电赞助](https://afdian.com/a/charles-or)（海外用户可用 PayPal 支付）
-
-A2EL is free and open source, with no ads and no network access.
-If it helps you, consider supporting the author on [Afdian](https://afdian.com/a/charles-or) (PayPal accepted for international supporters).
 
 ## 📄 开源协议
 
