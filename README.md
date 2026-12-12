@@ -88,6 +88,15 @@ Release 签名需自备密钥（根目录 `keystore.properties`，已 gitignore�
 - UI 组件库 [ItosEO COUI](https://github.com/ItosEO/COUI-Kit)（MPL-2.0）
 - 提示音为程序合成的短音，生成脚本见 `tools/gen_sounds.py`
 
+## ☕ 赞助 / Support
+
+A2EL 免费开源、无广告、无联网。如果它帮到了你，欢迎请作者喝杯咖啡 (´꒳`)
+
+[爱发电赞助](https://afdian.com/a/charles-or)（海外用户可用 PayPal 支付）
+
+A2EL is free and open source, with no ads and no network access.
+If it helps you, consider supporting the author on [Afdian](https://afdian.com/a/charles-or) (PayPal accepted for international supporters).
+
 ## 📄 开源协议
 
 [MIT License](LICENSE) © 2026 Charles
