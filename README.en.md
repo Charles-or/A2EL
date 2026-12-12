@@ -1,3 +1,5 @@
+<div align="center">
+
 # 👁️ A2EL
 
 [简体中文](README.md) | [English](README.en.md)
@@ -8,14 +10,23 @@
 ![Android](https://img.shields.io/badge/Android-12%2B-3DDC84)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF)
 
+</div>
+
 **A2EL (A 20-20-20 Eye Land)** is an open-source 20-20-20 eye-care timer:
 it counts screen-on time only, and after 20 minutes of screen time it pops up an island notification reminding you to look 6 meters away and rest for 20 seconds, then automatically starts the next round.
 
-<p align="center">
-  <img src="docs/images/home-en.jpg" width="30%" alt="Home" />
-  <img src="docs/images/island-en.jpg" width="30%" alt="Island reminder" />
-  <img src="docs/images/tile-panel-en.jpg" width="30%" alt="Tile panel" />
-</p>
+<table align="center">
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/home-en.jpg" width="100%" alt="Home timer" /></td>
+    <td align="center" width="34%"><img src="docs/images/island-en.jpg" width="100%" alt="Island reminder" /></td>
+    <td align="center" width="33%"><img src="docs/images/tile-panel-en.jpg" width="100%" alt="Tile panel" /></td>
+  </tr>
+  <tr>
+    <td align="center">Home timer</td>
+    <td align="center">Island reminder</td>
+    <td align="center">Tile panel</td>
+  </tr>
+</table>
 
 ## ✨ Features
 

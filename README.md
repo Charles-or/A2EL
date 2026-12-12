@@ -1,3 +1,5 @@
+<div align="center">
+
 # 👁️ A2EL
 
 [简体中文](README.md) | [English](README.en.md)
@@ -8,16 +10,25 @@
 ![Android](https://img.shields.io/badge/Android-12%2B-3DDC84)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF)
 
+</div>
+
 **A2EL（A 20-20-20 Eye Land）** 是一个开源的 20-20-20 护眼计时应用：
 只统计亮屏时间，亮屏满 20 分钟后弹出岛式通知，提醒你看向 6 米外、休息 20 秒，然后自动进入下一轮。
 
 > A 20-20-20 eye-care timer counting screen-on time only, with island reminders every 20 minutes. Fully local, no network permission.
 
-<p align="center">
-  <img src="docs/images/home.jpg" width="30%" alt="主页" />
-  <img src="docs/images/island.jpg" width="30%" alt="岛提醒" />
-  <img src="docs/images/tile-panel.jpg" width="30%" alt="磁贴长按面板" />
-</p>
+<table align="center">
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/home.jpg" width="100%" alt="主页计时中" /></td>
+    <td align="center" width="34%"><img src="docs/images/island.jpg" width="100%" alt="岛提醒" /></td>
+    <td align="center" width="33%"><img src="docs/images/tile-panel.jpg" width="100%" alt="磁贴长按面板" /></td>
+  </tr>
+  <tr>
+    <td align="center">主页计时中</td>
+    <td align="center">岛提醒</td>
+    <td align="center">磁贴长按面板</td>
+  </tr>
+</table>
 
 ## ✨ 功能
 
