@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 0.9.1-beta 重编2: 实心环（甜甜圈）+ 右上四角星 1.1 倍（Liu 2026-12-03 定版）。
+     环：圆心 (10.6,13.4) 外半径 9.0 内半径 5.0（evenOdd 镂空）；星：圆心 (19.8,4.4) 半径 4.18，与环不重叠。
+     系统按 alpha 单色着色；胶囊/展开芯片/快捷开关磁贴/前台通知共用。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:pathData="M1.6,13.4 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z M5.6,13.4 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd" />
+    <path
+        android:pathData="M19.8,0.22 L20.72,3.48 L23.98,4.4 L20.72,5.32 L19.8,8.58 L18.88,5.32 L15.62,4.4 L18.88,3.48 Z"
+        android:fillColor="#FFFFFF" />
+</vector>

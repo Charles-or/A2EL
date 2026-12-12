@@ -1,0 +1,3 @@
+-keep class com.itos.coui.** { *; }
+-keep class androidx.compose.** { *; }
+-dontwarn com.itos.coui.**

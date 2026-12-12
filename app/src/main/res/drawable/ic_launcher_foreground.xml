@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- beta.5: whole artwork scaled 0.78x about center (54,54) for more breathing room.
+         eye outline: width 43.68 (x32.16-75.84), height 24.96 (y41.52-66.48), centered at (54,54),
+         well inside the 66dp adaptive-icon safe zone -->
+    <path
+        android:pathData="M32.16,54 C38.4,44.64 46.2,41.52 54,41.52 C61.8,41.52 69.6,44.64 75.84,54 C69.6,63.36 61.8,66.48 54,66.48 C46.2,66.48 38.4,63.36 32.16,54 Z"
+        android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:fillColor="#00000000" />
+    <!-- iris (r=7.8) + pupil (r=3.9): concentric at (54,54), drawn as two unambiguous half-arcs from diameter endpoints -->
+    <path
+        android:pathData="M46.2,54 a7.8,7.8 0 1,0 15.6,0 a7.8,7.8 0 1,0 -15.6,0 Z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M50.1,54 a3.9,3.9 0 1,0 7.8,0 a3.9,3.9 0 1,0 -7.8,0 Z"
+        android:fillColor="#196A5E" />
+    <!-- sparkle: center (67.26,40.74), radius 4.68, fully inside safe zone -->
+    <path
+        android:pathData="M67.26,36.06 L68.66,39.34 L71.94,40.74 L68.66,42.14 L67.26,45.42 L65.86,42.14 L62.58,40.74 L65.86,39.34 Z"
+        android:fillColor="#FFE9A8" />
+</vector>

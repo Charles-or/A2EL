@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.A2EL" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F4F8F6</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <!-- 磁贴长按面板：透明窗口，面板卡片由 Compose 绘制，不覆盖全屏；
+         关掉系统窗口动画，弹出/收起动画由 Compose 自己播，避免两套动画打架 -->
+    <style name="Theme.A2EL.TilePanel" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!-- 状态栏/导航栏半透明：窗口铺到系统栏底下，模糊与压暗连状态栏一起覆盖，
+             不再黑一条。注意不要用 setDecorFitsSystemWindows(false) 做全屏——
+             HyperOS 上那样长按磁贴完全没反应（2026-12-11 二分确认）。 -->
+        <item name="android:windowTranslucentStatus">true</item>
+        <item name="android:windowTranslucentNavigation">true</item>
+        <item name="android:windowAnimationStyle">@style/Animation.A2EL.None</item>
+    </style>
+    <style name="Animation.A2EL.None" parent="android:Animation">
+        <item name="android:activityOpenEnterAnimation">@null</item>
+        <item name="android:activityOpenExitAnimation">@null</item>
+        <item name="android:activityCloseEnterAnimation">@null</item>
+        <item name="android:activityCloseExitAnimation">@null</item>
+    </style>
+</resources>
