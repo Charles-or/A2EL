@@ -30,7 +30,7 @@
   </tr>
 </table>
 
-## ✨ 功能
+## 功能
 
 ### 计时
 - 只统计亮屏时间，息屏自动暂停、亮屏自动恢复；休息阶段息屏满时长视为休息完成
@@ -68,11 +68,11 @@
 此应用理论上在所有拥有Live Update机制的安卓系统上可拥有最佳体验。
 本人实际测试设备为搭载HyperOS 4 (Android 17)的Xiaomi 17。
 
-## 📦 下载
+## 下载
 
 到 [Releases](https://github.com/Charles-or/A2EL/releases) 下载最新 APK 安装即可。
 
-## 🔒 权限说明
+## 权限说明
 
 A2EL **没有联网权限**，不收集任何数据。声明的权限只有这些：
 
@@ -86,7 +86,7 @@ A2EL **没有联网权限**，不收集任何数据。声明的权限只有这�
 | 振动 | 休息开始/结束振动反馈 |
 | 电池优化白名单 | 防止系统冻结导致提醒迟到（可选） |
 
-## 🔨 构建
+## 构建
 
 需要 JDK 17 和 Android SDK（platform 37.1 / build-tools 37.0.0）：
 
@@ -96,17 +96,17 @@ A2EL **没有联网权限**，不收集任何数据。声明的权限只有这�
 
 Release 签名需自备密钥（根目录 `keystore.properties`，已 gitignore）；没有密钥时回退 debug 签名，可自测不可分发。
 
-## 🙏 致谢
+## 致谢
 
 - UI 组件库 [ItosEO COUI](https://github.com/ItosEO/COUI-Kit)（MPL-2.0）
 - 提示音为程序合成的短音，生成脚本见 `tools/gen_sounds.py`
 
-## ☕ 赞助 / Support
+## 赞助
 
 如果它帮到了你，欢迎请作者吃点小零食 (´꒳`)
 
 [爱发电赞助](https://afdian.com/a/charles-or)（海外用户可用 PayPal 支付）
 
-## 📄 开源协议
+## 开源协议
 
 [MIT License](LICENSE) © 2026 Charles
