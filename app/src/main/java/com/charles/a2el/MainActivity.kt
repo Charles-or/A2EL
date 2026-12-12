@@ -1436,7 +1436,7 @@ private fun CustomPage(
                 ) {
                     BasicTextField(
                         value = prompt,
-                        onValueChange = { val v = it.take(20); prompt = v; Prefs.islandPrompt = v },
+                        onValueChange = { val v = it.take(60); prompt = v; Prefs.islandPrompt = v },
                         textStyle = TextStyle(color = text, fontSize = 15.sp)
                     )
                 }
@@ -1563,7 +1563,7 @@ private fun CustomPage(
         HintText(l.settingsAppliedHint, sub)
     }
 
-    // 颜文字与符号面板：点选追加到提示语末尾（上限 20 字），可连续点选，岛预览实时同步
+    // 颜文字与符号面板：点选追加到提示语末尾（上限 60 字，英文短句+颜文字也够），可连续点选，岛预览实时同步
     if (kaomojiOpen) {
         Dialog(onDismissRequest = { kaomojiOpen = false }) {
             Box(
@@ -1588,7 +1588,7 @@ private fun CustomPage(
                                 Modifier.clip(RoundedCornerShape(12.dp))
                                     .background(sub.copy(alpha = 0.18f))
                                     .clickable {
-                                        val v = (prompt + item).take(20)
+                                        val v = (prompt + item).take(60)
                                         prompt = v; Prefs.islandPrompt = v
                                     }
                                     .padding(horizontal = 10.dp, vertical = 7.dp)
@@ -1607,7 +1607,7 @@ private fun CustomPage(
                                 Modifier.clip(RoundedCornerShape(12.dp))
                                     .background(sub.copy(alpha = 0.18f))
                                     .clickable {
-                                        val v = (prompt + item).take(20)
+                                        val v = (prompt + item).take(60)
                                         prompt = v; Prefs.islandPrompt = v
                                     }
                                     .padding(horizontal = 12.dp, vertical = 7.dp)
@@ -1627,7 +1627,7 @@ private fun CustomPage(
 /**
  * 颜文字预设（beta.7 拓展：前段为 beta.5 的护眼/放松/元气向，后段补 X岛/A岛揭示板经典款——
  * 参考揭示板常用颜文字（´・ω・`、ﾟ∀ﾟ、´∀`、・∀・、´_ゝ` 等 2ch 系）与躺平/睡颜，
- * 长度均控制在约 10 字内，方便拼进 20 字提示语上限）
+ * 长度均控制在约 10 字内，方便拼进 60 字提示语上限）
  */
 private val KAOMOJI_PRESETS = listOf(
     "(´꒳`)",
