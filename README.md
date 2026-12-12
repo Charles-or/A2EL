@@ -15,8 +15,6 @@
 **A2EL（A 20-20-20 Eye Land）** 是一个开源的 20-20-20 护眼计时应用：
 只统计亮屏时间，亮屏满 20 分钟后弹出岛式通知，提醒你看向 6 米外、休息 20 秒，然后自动进入下一轮。
 
-> A 20-20-20 eye-care timer counting screen-on time only, with island reminders every 20 minutes. Fully local, no network permission.
-
 <table align="center">
   <tr>
     <td align="center" width="33%"><img src="docs/images/home.jpg" width="100%" alt="主页计时中" /></td>
