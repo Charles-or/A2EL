@@ -136,7 +136,8 @@ object IslandNotifier {
             }
             if (w >= 10) maxStart = s
         }
-        val offset = minOf(progressSec.toInt(), maxStart)
+        // 每秒向左滑 2 个字符（Liu 2026-12-12 定）：英文长提示语 20 秒休息内能滚完
+        val offset = minOf(progressSec.toInt() * 2, maxStart)
         val sb = StringBuilder()
         var width = 0
         for (j in offset until cps.size) {
