@@ -75,10 +75,13 @@ A2EL **没有联网权限**，不收集任何数据。声明的权限只有这�
 
 ## 🔨 构建
 
-见 [BUILDING.md](BUILDING.md)。真机验收见 [TESTING.md](TESTING.md)。
-Release 签名需自备密钥（`keystore.properties`，已 gitignore）；没有密钥时 release 构建回退 debug 签名，可自测不可分发。
+需要 JDK 17 和 Android SDK（platform 37.1 / build-tools 37.0.0）：
 
-版本号规则：`versionName` 为 `1.0.0+commit短号`（构建时自动读取 git HEAD），`versionCode` 为递增构建号。
+```bash
+./gradlew :app:assembleRelease
+```
+
+Release 签名需自备密钥（根目录 `keystore.properties`，已 gitignore）；没有密钥时回退 debug 签名，可自测不可分发。
 
 ## 🙏 致谢
 
