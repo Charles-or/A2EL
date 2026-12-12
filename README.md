@@ -13,13 +13,11 @@
 
 > A 20-20-20 eye-care timer counting screen-on time only, with island reminders every 20 minutes. Fully local, no network permission.
 
-<!-- 截图待补：主页计时中 / 岛提醒 / 磁贴长按面板，放到 docs/images/ 后取消注释
 <p align="center">
-  <img src="docs/images/home.png" width="30%" alt="主页" />
-  <img src="docs/images/island.png" width="30%" alt="岛提醒" />
-  <img src="docs/images/tile-panel.png" width="30%" alt="磁贴长按面板" />
+  <img src="docs/images/home.jpg" width="30%" alt="主页" />
+  <img src="docs/images/island.jpg" width="30%" alt="岛提醒" />
+  <img src="docs/images/tile-panel.jpg" width="30%" alt="磁贴长按面板" />
 </p>
--->
 
 ## ✨ 功能
 

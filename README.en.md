@@ -11,13 +11,11 @@
 **A2EL (A 20-20-20 Eye Land)** is an open-source 20-20-20 eye-care timer:
 it counts screen-on time only, and after 20 minutes of screen time it pops up an island notification reminding you to look 6 meters away and rest for 20 seconds, then automatically starts the next round.
 
-<!-- Screenshots to be added: home timer / island reminder / QS tile panel, uncomment after placing in docs/images/
 <p align="center">
-  <img src="docs/images/home.png" width="30%" alt="Home" />
-  <img src="docs/images/island.png" width="30%" alt="Island reminder" />
-  <img src="docs/images/tile-panel.png" width="30%" alt="Tile panel" />
+  <img src="docs/images/home-en.jpg" width="30%" alt="Home" />
+  <img src="docs/images/island-en.jpg" width="30%" alt="Island reminder" />
+  <img src="docs/images/tile-panel-en.jpg" width="30%" alt="Tile panel" />
 </p>
--->
 
 ## ✨ Features
 
