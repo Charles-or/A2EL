@@ -15,6 +15,7 @@ import android.provider.Settings
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.WindowInsets
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
@@ -46,6 +47,10 @@ object OverlayReminder {
     private var promptPhase = 1 // 0=副提示 1=主提示语
     private var mainPrompt = ""
     private var switchRunnable: Runnable? = null
+    // 状态栏判定（Liu 2026-12-18）：状态栏可见=岛看得见，不浮卡；全屏隐藏才浮
+    private var statusBarVisible = true
+    private var forceShow = false
+    private var pendingHideRunnable: Runnable? = null
 
     private fun dp(ctx: Context, v: Float): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.resources.displayMetrics).toInt()
@@ -68,6 +73,7 @@ object OverlayReminder {
             val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
             if (!pm.isInteractive) { hide(ctx); return }
             if (!force && AppForeground.resumed) { hide(ctx); return }
+            forceShow = force
             val sig = "${Prefs.overlaySizeDp}|${Prefs.overlayIconMode}|${isDark(ctx)}|${Prefs.islandIconChoice}|${Prefs.language}"
             if (root == null || sig != signature) {
                 hide(ctx)
@@ -95,6 +101,7 @@ object OverlayReminder {
     fun hide(ctx: Context) {
         scrollRunnable?.let { scrollHandler.removeCallbacks(it) }; scrollRunnable = null
         switchRunnable?.let { scrollHandler.removeCallbacks(it) }; switchRunnable = null
+        pendingHideRunnable?.let { scrollHandler.removeCallbacks(it) }; pendingHideRunnable = null
         val view = root ?: return
         root = null; params = null; timerText = null; promptText = null; promptRow = null; tipText = null; signature = ""
         // 消失动画：淡出 + 轻微缩小后移除（Liu 2026-12-18）
@@ -145,6 +152,31 @@ object OverlayReminder {
             }
             scrollRunnable = r
             scrollHandler.postDelayed(r, 600L)
+        }
+    }
+
+    /** 状态栏可见性变化：隐藏→立刻浮卡；显示→防抖 1 秒后收卡（全屏下滑临时唤出不闪）。 */
+    private fun onStatusBarVisibility(visible: Boolean) {
+        if (visible == statusBarVisible && root != null) {
+            // 状态未变也同步一次显隐（初次 insets 到达）
+        }
+        statusBarVisible = visible
+        val view = root ?: return
+        if (forceShow) return
+        if (!visible) {
+            pendingHideRunnable?.let { scrollHandler.removeCallbacks(it) }; pendingHideRunnable = null
+            if (view.visibility != View.VISIBLE) {
+                view.visibility = View.VISIBLE
+                view.alpha = 0f; view.scaleX = 0.9f; view.scaleY = 0.9f
+                view.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200L).start()
+            }
+        } else if (view.visibility == View.VISIBLE && pendingHideRunnable == null) {
+            val r = Runnable {
+                pendingHideRunnable = null
+                if (statusBarVisible && !forceShow) root?.visibility = View.INVISIBLE
+            }
+            pendingHideRunnable = r
+            scrollHandler.postDelayed(r, 1000L)
         }
     }
 
@@ -357,13 +389,22 @@ object OverlayReminder {
             }
         }
 
+        frame.setOnApplyWindowInsetsListener { _, insets ->
+            val vis = insets.isVisible(WindowInsets.Type.statusBars())
+            onStatusBarVisibility(vis)
+            insets
+        }
+        if (!forceShow && statusBarVisible) frame.visibility = View.INVISIBLE
         wm.addView(frame, lp)
+        frame.requestApplyInsets()
         root = frame
         params = lp
         // 出现动画：淡入 + 轻微放大（Liu 2026-12-18）
-        frame.alpha = 0f
-        frame.scaleX = 0.9f; frame.scaleY = 0.9f
-        frame.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200L).start()
+        if (frame.visibility == View.VISIBLE) {
+            frame.alpha = 0f
+            frame.scaleX = 0.9f; frame.scaleY = 0.9f
+            frame.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200L).start()
+        }
         startPromptScroll(if (singleLine) tipText else promptText)
         if (singleLine) {
             // 副提示显示 3 秒后淡出，换主提示语淡入（Liu 2026-12-18）
