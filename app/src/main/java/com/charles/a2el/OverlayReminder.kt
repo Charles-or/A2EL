@@ -73,13 +73,23 @@ object OverlayReminder {
     }
 
     fun hide(ctx: Context) {
-        try {
-            root?.let {
-                (ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager).removeView(it)
-            }
-        } catch (e: Exception) {
-        }
+        val view = root ?: return
         root = null; params = null; timerText = null; promptText = null; signature = ""
+        // 消失动画：淡出 + 轻微缩小后移除（Liu 2026-12-18）
+        try {
+            view.animate().alpha(0f).scaleX(0.92f).scaleY(0.92f).setDuration(160L)
+                .withEndAction {
+                    try {
+                        (ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager).removeView(view)
+                    } catch (e: Exception) {
+                    }
+                }.start()
+        } catch (e: Exception) {
+            try {
+                (ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager).removeView(view)
+            } catch (e2: Exception) {
+            }
+        }
     }
 
     fun resetPosition(ctx: Context) {
@@ -163,12 +173,17 @@ object OverlayReminder {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f * scale)
             gravity = Gravity.CENTER
             maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
+            // 提示语过长滚动（Liu 2026-12-18）：跑马灯需 isSelected，浮层无焦点也可滚
+            ellipsize = android.text.TextUtils.TruncateAt.MARQUEE
+            marqueeRepeatLimit = -1
+            isSelected = true
         }
         promptRow.addView(promptText, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
         ))
-        column.addView(promptRow)
+        column.addView(promptRow, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
 
         val tip = TextView(ctx).apply {
             text = l.restTip(Prefs.round)
@@ -201,7 +216,7 @@ object OverlayReminder {
             }
             setOnClickListener {
                 try {
-                    ctx.sendBroadcast(Intent(action).setPackage(ctx.packageName))
+                    ctx.sendBroadcast(Intent(ctx, ActionReceiver::class.java).setAction(action))
                 } catch (e: Exception) {
                 }
                 hide(ctx)
@@ -272,5 +287,9 @@ object OverlayReminder {
         wm.addView(frame, lp)
         root = frame
         params = lp
+        // 出现动画：淡入 + 轻微放大（Liu 2026-12-18）
+        frame.alpha = 0f
+        frame.scaleX = 0.9f; frame.scaleY = 0.9f
+        frame.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200L).start()
     }
 }
