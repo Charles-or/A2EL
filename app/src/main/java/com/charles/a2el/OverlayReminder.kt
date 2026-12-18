@@ -37,6 +37,7 @@ object OverlayReminder {
     private var timerText: TextView? = null
     private var promptText: TextView? = null
     private var promptRow: LinearLayout? = null
+    private var tipText: TextView? = null // 单行模式副提示层（与主提示语叠放交叉淡化）
     private var signature: String = ""
     private val scrollHandler = Handler(Looper.getMainLooper())
     private var scrollRunnable: Runnable? = null
@@ -95,7 +96,7 @@ object OverlayReminder {
         scrollRunnable?.let { scrollHandler.removeCallbacks(it) }; scrollRunnable = null
         switchRunnable?.let { scrollHandler.removeCallbacks(it) }; switchRunnable = null
         val view = root ?: return
-        root = null; params = null; timerText = null; promptText = null; promptRow = null; signature = ""
+        root = null; params = null; timerText = null; promptText = null; promptRow = null; tipText = null; signature = ""
         // 消失动画：淡出 + 轻微缩小后移除（Liu 2026-12-18）
         try {
             view.animate().alpha(0f).scaleX(0.92f).scaleY(0.92f).setDuration(160L)
@@ -114,8 +115,8 @@ object OverlayReminder {
     }
 
     /** 提示语手动横滚：文本宽于行宽时以「原文 + 间隔 + 原文」循环左移，短文本居中静止。 */
-    private fun startPromptScroll() {
-        val tv = promptText ?: return
+    private fun startPromptScroll(target: TextView? = null) {
+        val tv = target ?: promptText ?: return
         scrollRunnable?.let { scrollHandler.removeCallbacks(it) }; scrollRunnable = null
         tv.scrollTo(0, 0)
         tv.post {
@@ -225,9 +226,8 @@ object OverlayReminder {
                 rightMargin = dp(ctx, 6f * scale)
             })
         }
-        promptText = TextView(ctx).apply {
-            text = if (singleLine) l.restTip(Prefs.round) else ""
-            setTextColor(if (singleLine) subColor else textColor)
+        fun promptLabel(color: Int): TextView = TextView(ctx).apply {
+            setTextColor(color)
             typeface = Typeface.DEFAULT_BOLD
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f * scale)
             gravity = Gravity.CENTER
@@ -236,7 +236,20 @@ object OverlayReminder {
             ellipsize = null
             setHorizontallyScrolling(true)
         }
-        promptRow.addView(promptText, LinearLayout.LayoutParams(
+        promptText = promptLabel(textColor)
+        // 单行模式：副提示与主提示语叠放，切换时两层同时交叉淡化；图标不参与动画
+        val promptStack = FrameLayout(ctx)
+        promptStack.addView(promptText, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT
+        ))
+        if (singleLine) {
+            promptText?.alpha = 0f
+            tipText = promptLabel(subColor).apply { text = l.restTip(Prefs.round) }
+            promptStack.addView(tipText, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT
+            ))
+        }
+        promptRow.addView(promptStack, LinearLayout.LayoutParams(
             0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
         ))
         column.addView(promptRow, LinearLayout.LayoutParams(
@@ -351,23 +364,20 @@ object OverlayReminder {
         frame.alpha = 0f
         frame.scaleX = 0.9f; frame.scaleY = 0.9f
         frame.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200L).start()
-        startPromptScroll()
+        startPromptScroll(if (singleLine) tipText else promptText)
         if (singleLine) {
             // 副提示显示 3 秒后淡出，换主提示语淡入（Liu 2026-12-18）
             val r = Runnable {
                 if (root == null) return@Runnable
                 promptPhase = 1
-                val row = promptRow
-                // 纯淡入淡出（Liu 2026-12-18）：不位移，淡出略快、淡入略慢
-                row?.animate()?.alpha(0f)?.setDuration(200L)
-                    ?.setInterpolator(android.view.animation.AccelerateInterpolator())
-                    ?.withEndAction {
-                        promptText?.text = mainPrompt
-                        promptText?.setTextColor(textColor)
-                        row.animate().alpha(1f).setDuration(280L)
-                            .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
-                        startPromptScroll()
-                    }?.start()
+                // 双层同时交叉淡化（Liu 2026-12-18）：图标固定不动，只淡文字层
+                promptText?.text = mainPrompt
+                tipText?.animate()?.alpha(0f)?.setDuration(420L)
+                    ?.setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
+                    ?.withEndAction { tipText?.visibility = View.GONE }?.start()
+                promptText?.animate()?.alpha(1f)?.setDuration(420L)
+                    ?.setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
+                    ?.withEndAction { startPromptScroll(promptText) }?.start()
             }
             switchRunnable = r
             scrollHandler.postDelayed(r, 3000L)
