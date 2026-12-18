@@ -36,6 +36,7 @@ object OverlayReminder {
     private var params: WindowManager.LayoutParams? = null
     private var timerText: TextView? = null
     private var promptText: TextView? = null
+    private var promptRow: LinearLayout? = null
     private var signature: String = ""
     private val scrollHandler = Handler(Looper.getMainLooper())
     private var scrollRunnable: Runnable? = null
@@ -94,7 +95,7 @@ object OverlayReminder {
         scrollRunnable?.let { scrollHandler.removeCallbacks(it) }; scrollRunnable = null
         switchRunnable?.let { scrollHandler.removeCallbacks(it) }; switchRunnable = null
         val view = root ?: return
-        root = null; params = null; timerText = null; promptText = null; signature = ""
+        root = null; params = null; timerText = null; promptText = null; promptRow = null; signature = ""
         // 消失动画：淡出 + 轻微缩小后移除（Liu 2026-12-18）
         try {
             view.animate().alpha(0f).scaleX(0.92f).scaleY(0.92f).setDuration(160L)
@@ -200,9 +201,9 @@ object OverlayReminder {
             text = "0:20"
             setTextColor(textColor)
             typeface = Typeface.DEFAULT_BOLD
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 42f * scale)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, (if (singleLine) 44f else 38f) * scale)
             gravity = Gravity.CENTER
-            includeFontPadding = false
+            includeFontPadding = true
         }
         column.addView(timerText, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
@@ -210,6 +211,7 @@ object OverlayReminder {
 
         // 提示语行：图标在提示语旁模式（1）时小图标在文字左侧
         val promptRow = LinearLayout(ctx).apply {
+            this@OverlayReminder.promptRow = this
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
@@ -355,12 +357,18 @@ object OverlayReminder {
             val r = Runnable {
                 if (root == null) return@Runnable
                 promptPhase = 1
-                promptText?.animate()?.alpha(0f)?.setDuration(180L)?.withEndAction {
-                    promptText?.text = mainPrompt
-                    promptText?.setTextColor(textColor)
-                    promptText?.animate()?.alpha(1f)?.setDuration(180L)?.start()
-                    startPromptScroll()
-                }?.start()
+                val row = promptRow
+                val dy = dp(ctx, 6f * scale).toFloat()
+                row?.animate()?.alpha(0f)?.translationY(-dy)?.setDuration(220L)
+                    ?.setInterpolator(android.view.animation.AccelerateInterpolator())
+                    ?.withEndAction {
+                        promptText?.text = mainPrompt
+                        promptText?.setTextColor(textColor)
+                        row.translationY = dy
+                        row.animate().alpha(1f).translationY(0f).setDuration(260L)
+                            .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+                        startPromptScroll()
+                    }?.start()
             }
             switchRunnable = r
             scrollHandler.postDelayed(r, 3000L)
