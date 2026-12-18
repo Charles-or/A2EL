@@ -28,7 +28,7 @@ it counts screen-on time only, and after 20 minutes of screen time it pops up an
   </tr>
 </table>
 
-## ✨ Features
+## Features
 
 ### Timing
 - Counts screen-on time only; pauses automatically when the screen goes off and resumes when it turns on; screen-off for the full rest duration counts as a completed rest
@@ -68,11 +68,11 @@ The 20-20-20 rule sounds simple; the hard part is remembering. After having visi
 In theory, A2EL gives the best experience on any Android system with the Live Update mechanism.
 My own test device is a Xiaomi 17 running HyperOS 4 (Android 17).
 
-## 📦 Download
+## Download
 
 Grab the latest APK from [Releases](https://github.com/Charles-or/A2EL/releases) and install it.
 
-## 🔒 Permissions
+## Permissions
 
 A2EL has **no network permission** and collects no data. These are the only permissions it declares:
 
@@ -97,17 +97,17 @@ Requires JDK 17 and the Android SDK (platform 37.1 / build-tools 37.0.0):
 
 Release signing needs your own key (`keystore.properties` in the project root, gitignored); without it, release builds fall back to debug signing — fine for testing, not for distribution.
 
-## 🙏 Acknowledgements
+## Acknowledgements
 
 - UI library [ItosEO COUI](https://github.com/ItosEO/COUI-Kit) (MPL-2.0)
 - Notification sounds are synthesized short tones; see `tools/gen_sounds.py`
 
-## ☕ Support
+## Support
 
 If A2EL helps you, feel free to treat the author to a snack (´꒳`)
 
 [Support on Afdian](https://afdian.com/a/charles-or) (PayPal accepted for international supporters)
 
-## 📄 License
+## License
 
 [MIT License](LICENSE) © 2026 Charles
