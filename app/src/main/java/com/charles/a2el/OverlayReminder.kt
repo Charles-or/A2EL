@@ -65,6 +65,24 @@ object OverlayReminder {
     private fun isLandscape(ctx: Context): Boolean =
         ctx.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
+    @Volatile private var rootFullscreen: Boolean? = null
+    @Volatile private var lastRootCheckMs = 0L
+    @Volatile private var rootCheckRunning = false
+
+    /** root 全屏检测节流：只在休息期间查，3 秒一次（20 秒休息约查 7 次，单次几十至一两百毫秒）；失败后 60 秒内不重试。 */
+    private fun maybeCheckFullscreenViaRoot() {
+        if (!Prefs.rootEnhance || rootCheckRunning) return
+        val now = System.currentTimeMillis()
+        val interval = if (rootFullscreen == null && lastRootCheckMs > 0) 60_000L else 3_000L
+        if (now - lastRootCheckMs < interval) return
+        lastRootCheckMs = now
+        rootCheckRunning = true
+        Thread {
+            rootFullscreen = Privilege.isFullscreenViaRoot()
+            rootCheckRunning = false
+        }.start()
+    }
+
     /** 休息岛每次重发（每秒）时调用：浮层不存在则创建，存在则只更新倒计时与提示语。 */
     fun showOrUpdate(ctx: Context, remainSec: Long, force: Boolean = false) {
         try {
@@ -73,6 +91,14 @@ object OverlayReminder {
             val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
             if (!pm.isInteractive) { hide(ctx); return }
             if (!force && AppForeground.resumed) { hide(ctx); return }
+            // 浮出判定（Liu 2026-12-18）：避免与岛重复提醒。
+            // root 增强开启时用 dumpsys 真全屏检测（任意方向），结果未知/失败时回退横屏土办法。
+            if (!force) {
+                maybeCheckFullscreenViaRoot()
+                val fs = rootFullscreen
+                val show = if (Prefs.rootEnhance && fs != null) fs else isLandscape(ctx)
+                if (!show) { hide(ctx); return }
+            }
             forceShow = force
             val sig = "${Prefs.overlaySizeDp}|${Prefs.overlayIconMode}|${isDark(ctx)}|${Prefs.islandIconChoice}|${Prefs.language}"
             if (root == null || sig != signature) {
