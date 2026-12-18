@@ -8,6 +8,8 @@ import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.TypedValue
@@ -35,6 +37,8 @@ object OverlayReminder {
     private var timerText: TextView? = null
     private var promptText: TextView? = null
     private var signature: String = ""
+    private val scrollHandler = Handler(Looper.getMainLooper())
+    private var scrollRunnable: Runnable? = null
 
     private fun dp(ctx: Context, v: Float): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.resources.displayMetrics).toInt()
@@ -66,13 +70,17 @@ object OverlayReminder {
             timerText?.text = "%d:%02d".format(remainSec / 60, remainSec % 60)
             val l = Strings.current(ctx)
             val title = IslandNotifier.displayTitle()
-            promptText?.text = if (Prefs.longBreak) "${l.longBreakTitle} · $title" else title
+            val full = if (Prefs.longBreak) "${l.longBreakTitle} · $title" else title
+            // 滚动中文本是「原文+间隔+原文」，每秒重设会打断滚动；原文未变时不重设
+            val cur = promptText?.text?.toString() ?: ""
+            if (cur != full && !cur.startsWith(full)) promptText?.text = full
         } catch (e: Exception) {
             // 悬浮窗被系统拒绝等情况静默失败，不影响岛提醒本身
         }
     }
 
     fun hide(ctx: Context) {
+        scrollRunnable?.let { scrollHandler.removeCallbacks(it) }; scrollRunnable = null
         val view = root ?: return
         root = null; params = null; timerText = null; promptText = null; signature = ""
         // 消失动画：淡出 + 轻微缩小后移除（Liu 2026-12-18）
@@ -89,6 +97,38 @@ object OverlayReminder {
                 (ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager).removeView(view)
             } catch (e2: Exception) {
             }
+        }
+    }
+
+    /** 提示语手动横滚：文本宽于行宽时以「原文 + 间隔 + 原文」循环左移，短文本居中静止。 */
+    private fun startPromptScroll() {
+        val tv = promptText ?: return
+        tv.post {
+            val viewW = tv.width
+            if (viewW <= 0) return@post
+            val original = tv.text?.toString() ?: return@post
+            val textW = tv.paint.measureText(original)
+            if (textW <= viewW) {
+                tv.gravity = Gravity.CENTER
+                return@post
+            }
+            val gap = "      "
+            val loopText = original + gap + original
+            tv.text = loopText
+            tv.gravity = Gravity.START
+            val loopW = tv.paint.measureText(original + gap)
+            var offset = 0f
+            val r = object : Runnable {
+                override fun run() {
+                    if (root == null) return
+                    offset += 1.6f
+                    if (offset >= loopW) offset -= loopW
+                    tv.scrollTo(offset.toInt(), 0)
+                    scrollHandler.postDelayed(this, 32L)
+                }
+            }
+            scrollRunnable = r
+            scrollHandler.postDelayed(r, 600L)
         }
     }
 
@@ -137,7 +177,7 @@ object OverlayReminder {
         val column = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(ctx, 12f * scale), dp(ctx, 10f * scale), dp(ctx, 12f * scale), dp(ctx, 10f * scale))
+            setPadding(dp(ctx, 12f * scale), dp(ctx, 12f * scale), dp(ctx, 12f * scale), dp(ctx, 12f * scale))
         }
 
         timerText = TextView(ctx).apply {
@@ -173,10 +213,9 @@ object OverlayReminder {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f * scale)
             gravity = Gravity.CENTER
             maxLines = 1
-            // 提示语过长滚动（Liu 2026-12-18）：跑马灯需 isSelected，浮层无焦点也可滚
-            ellipsize = android.text.TextUtils.TruncateAt.MARQUEE
-            marqueeRepeatLimit = -1
-            isSelected = true
+            // 提示语过长手动滚动（Liu 2026-12-18）：系统跑马灯在无焦点浮层不滚，改 scrollX 推进
+            ellipsize = null
+            setHorizontallyScrolling(true)
         }
         promptRow.addView(promptText, LinearLayout.LayoutParams(
             0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
@@ -291,5 +330,6 @@ object OverlayReminder {
         frame.alpha = 0f
         frame.scaleX = 0.9f; frame.scaleY = 0.9f
         frame.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200L).start()
+        startPromptScroll()
     }
 }

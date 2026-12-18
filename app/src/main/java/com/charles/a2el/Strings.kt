@@ -201,7 +201,7 @@ data class L(
         if (isEnglish) "Pause $min min" else "暂停 $min 分钟"
     /** 悬浮卡小按钮专用短标签（1.0.1）：150dp 卡半宽放不下全称 */
     fun pauseForMinShort(min: Int): String =
-        if (isEnglish) "+$min min" else "+${min}分钟"
+        if (isEnglish) "+$min\u2032" else "+${min}分"
     fun restContent(tip: String, remainSec: Long): String =
         if (isEnglish) "$tip · ${remainSec / 60}:${(remainSec % 60).toString().padStart(2, '0')} left"
         else "$tip · 剩余 ${remainSec / 60}:${(remainSec % 60).toString().padStart(2, '0')}"
