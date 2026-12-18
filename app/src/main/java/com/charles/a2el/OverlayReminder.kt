@@ -389,22 +389,15 @@ object OverlayReminder {
             }
         }
 
-        frame.setOnApplyWindowInsetsListener { _, insets ->
-            val vis = insets.isVisible(WindowInsets.Type.statusBars())
-            onStatusBarVisibility(vis)
-            insets
-        }
-        if (!forceShow && statusBarVisible) frame.visibility = View.INVISIBLE
+        // 状态栏 insets 判定真机失败（2026-12-18）：HyperOS 浮层窗口边衬恒报状态栏可见，
+        // 全屏也不浮卡。回退为休息时直接浮出。
         wm.addView(frame, lp)
-        frame.requestApplyInsets()
         root = frame
         params = lp
         // 出现动画：淡入 + 轻微放大（Liu 2026-12-18）
-        if (frame.visibility == View.VISIBLE) {
-            frame.alpha = 0f
-            frame.scaleX = 0.9f; frame.scaleY = 0.9f
-            frame.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200L).start()
-        }
+        frame.alpha = 0f
+        frame.scaleX = 0.9f; frame.scaleY = 0.9f
+        frame.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200L).start()
         startPromptScroll(if (singleLine) tipText else promptText)
         if (singleLine) {
             // 副提示显示 3 秒后淡出，换主提示语淡入（Liu 2026-12-18）
