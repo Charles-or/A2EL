@@ -39,6 +39,11 @@ object OverlayReminder {
     private var signature: String = ""
     private val scrollHandler = Handler(Looper.getMainLooper())
     private var scrollRunnable: Runnable? = null
+    // 小卡单行模式（<180dp，Liu 2026-12-18）：副提示先显示 3 秒，淡入淡出切主提示语
+    private var singleLine = false
+    private var promptPhase = 1 // 0=副提示 1=主提示语
+    private var mainPrompt = ""
+    private var switchRunnable: Runnable? = null
 
     private fun dp(ctx: Context, v: Float): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.resources.displayMetrics).toInt()
@@ -71,9 +76,15 @@ object OverlayReminder {
             val l = Strings.current(ctx)
             val title = IslandNotifier.displayTitle()
             val full = if (Prefs.longBreak) "${l.longBreakTitle} · $title" else title
-            // 滚动中文本是「原文+间隔+原文」，每秒重设会打断滚动；原文未变时不重设
-            val cur = promptText?.text?.toString() ?: ""
-            if (cur != full && !cur.startsWith(full)) promptText?.text = full
+            mainPrompt = full
+            // 单行模式副提示阶段不覆盖；滚动中文本是「原文+间隔+原文」，原文未变时不重设
+            if (!singleLine || promptPhase == 1) {
+                val cur = promptText?.text?.toString() ?: ""
+                if (cur != full && !cur.startsWith(full)) {
+                    promptText?.text = full
+                    startPromptScroll()
+                }
+            }
         } catch (e: Exception) {
             // 悬浮窗被系统拒绝等情况静默失败，不影响岛提醒本身
         }
@@ -81,6 +92,7 @@ object OverlayReminder {
 
     fun hide(ctx: Context) {
         scrollRunnable?.let { scrollHandler.removeCallbacks(it) }; scrollRunnable = null
+        switchRunnable?.let { scrollHandler.removeCallbacks(it) }; switchRunnable = null
         val view = root ?: return
         root = null; params = null; timerText = null; promptText = null; signature = ""
         // 消失动画：淡出 + 轻微缩小后移除（Liu 2026-12-18）
@@ -103,6 +115,8 @@ object OverlayReminder {
     /** 提示语手动横滚：文本宽于行宽时以「原文 + 间隔 + 原文」循环左移，短文本居中静止。 */
     private fun startPromptScroll() {
         val tv = promptText ?: return
+        scrollRunnable?.let { scrollHandler.removeCallbacks(it) }; scrollRunnable = null
+        tv.scrollTo(0, 0)
         tv.post {
             val viewW = tv.width
             if (viewW <= 0) return@post
@@ -146,6 +160,8 @@ object OverlayReminder {
         val textColor = if (dark) 0xFFF5F5F7.toInt() else 0xFF1C1C1E.toInt()
         val subColor = if (dark) 0xFFAAAAb2.toInt() else 0xFF6E6E76.toInt()
         val sizeDp = Prefs.overlaySizeDp
+        singleLine = sizeDp < 180
+        promptPhase = if (singleLine) 0 else 1
         val sizePx = dp(ctx, sizeDp.toFloat())
         val scale = sizeDp / 150f
         val l = Strings.current(ctx)
@@ -184,7 +200,7 @@ object OverlayReminder {
             text = "0:20"
             setTextColor(textColor)
             typeface = Typeface.DEFAULT_BOLD
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 44f * scale)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 42f * scale)
             gravity = Gravity.CENTER
             includeFontPadding = false
         }
@@ -208,7 +224,8 @@ object OverlayReminder {
             })
         }
         promptText = TextView(ctx).apply {
-            setTextColor(textColor)
+            text = if (singleLine) l.restTip(Prefs.round) else ""
+            setTextColor(if (singleLine) subColor else textColor)
             typeface = Typeface.DEFAULT_BOLD
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f * scale)
             gravity = Gravity.CENTER
@@ -224,6 +241,7 @@ object OverlayReminder {
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
         ))
 
+        if (!singleLine) {
         val tip = TextView(ctx).apply {
             text = l.restTip(Prefs.round)
             setTextColor(subColor)
@@ -234,7 +252,8 @@ object OverlayReminder {
         }
         column.addView(tip, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(ctx, 2f * scale) })
+        ).apply { topMargin = dp(ctx, 4f * scale) })
+        }
 
         // 按钮行：跳过 / 暂停N分钟，与岛按钮同语义
         val btnRow = LinearLayout(ctx).apply {
@@ -331,5 +350,20 @@ object OverlayReminder {
         frame.scaleX = 0.9f; frame.scaleY = 0.9f
         frame.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200L).start()
         startPromptScroll()
+        if (singleLine) {
+            // 副提示显示 3 秒后淡出，换主提示语淡入（Liu 2026-12-18）
+            val r = Runnable {
+                if (root == null) return@Runnable
+                promptPhase = 1
+                promptText?.animate()?.alpha(0f)?.setDuration(180L)?.withEndAction {
+                    promptText?.text = mainPrompt
+                    promptText?.setTextColor(textColor)
+                    promptText?.animate()?.alpha(1f)?.setDuration(180L)?.start()
+                    startPromptScroll()
+                }?.start()
+            }
+            switchRunnable = r
+            scrollHandler.postDelayed(r, 3000L)
+        }
     }
 }
