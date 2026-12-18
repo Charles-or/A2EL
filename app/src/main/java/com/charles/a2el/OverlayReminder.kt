@@ -358,14 +358,13 @@ object OverlayReminder {
                 if (root == null) return@Runnable
                 promptPhase = 1
                 val row = promptRow
-                val dy = dp(ctx, 6f * scale).toFloat()
-                row?.animate()?.alpha(0f)?.translationY(-dy)?.setDuration(220L)
+                // 纯淡入淡出（Liu 2026-12-18）：不位移，淡出略快、淡入略慢
+                row?.animate()?.alpha(0f)?.setDuration(200L)
                     ?.setInterpolator(android.view.animation.AccelerateInterpolator())
                     ?.withEndAction {
                         promptText?.text = mainPrompt
                         promptText?.setTextColor(textColor)
-                        row.translationY = dy
-                        row.animate().alpha(1f).translationY(0f).setDuration(260L)
+                        row.animate().alpha(1f).setDuration(280L)
                             .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
                         startPromptScroll()
                     }?.start()
