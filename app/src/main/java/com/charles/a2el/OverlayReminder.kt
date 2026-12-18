@@ -1,0 +1,275 @@
+package com.charles.a2el
+
+import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.PowerManager
+import android.provider.Settings
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import kotlin.math.abs
+
+/**
+ * 全屏悬浮提醒（1.0.1，Liu 2026-12-18 定）：
+ * 全屏（游戏/视频）时岛被盖住，只能听到声音和振动，故休息阶段在屏幕上浮一张方形小卡：
+ * 计时器为主体，图标可作背景水印或放在提示语旁（也可隐藏），提示语与按钮在下方。
+ * 默认右上角、150dp；可拖动改位置（横竖屏分别记），大小在设置里调（120-220dp）。
+ * 默认关，需悬浮窗权限；只在 A2EL 不在前台时浮出，避免与岛重复。
+ * 深浅色跟随应用内深色模式设置。
+ */
+object OverlayReminder {
+    private var root: View? = null
+    private var params: WindowManager.LayoutParams? = null
+    private var timerText: TextView? = null
+    private var promptText: TextView? = null
+    private var signature: String = ""
+
+    private fun dp(ctx: Context, v: Float): Int =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.resources.displayMetrics).toInt()
+
+    private fun isDark(ctx: Context): Boolean = when (Prefs.darkMode) {
+        1 -> false
+        2 -> true
+        else -> (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+    }
+
+    private fun isLandscape(ctx: Context): Boolean =
+        ctx.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /** 休息岛每次重发（每秒）时调用：浮层不存在则创建，存在则只更新倒计时与提示语。 */
+    fun showOrUpdate(ctx: Context, remainSec: Long, force: Boolean = false) {
+        try {
+            if (!Prefs.overlayEnabled) { hide(ctx); return }
+            if (!Settings.canDrawOverlays(ctx)) { hide(ctx); return }
+            val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (!pm.isInteractive) { hide(ctx); return }
+            if (!force && AppForeground.resumed) { hide(ctx); return }
+            val sig = "${Prefs.overlaySizeDp}|${Prefs.overlayIconMode}|${isDark(ctx)}|${Prefs.islandIconChoice}|${Prefs.language}"
+            if (root == null || sig != signature) {
+                hide(ctx)
+                build(ctx)
+                signature = sig
+            }
+            timerText?.text = "%d:%02d".format(remainSec / 60, remainSec % 60)
+            val l = Strings.current(ctx)
+            val title = IslandNotifier.displayTitle()
+            promptText?.text = if (Prefs.longBreak) "${l.longBreakTitle} · $title" else title
+        } catch (e: Exception) {
+            // 悬浮窗被系统拒绝等情况静默失败，不影响岛提醒本身
+        }
+    }
+
+    fun hide(ctx: Context) {
+        try {
+            root?.let {
+                (ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager).removeView(it)
+            }
+        } catch (e: Exception) {
+        }
+        root = null; params = null; timerText = null; promptText = null; signature = ""
+    }
+
+    fun resetPosition(ctx: Context) {
+        Prefs.overlayPosPortraitX = -1; Prefs.overlayPosPortraitY = -1
+        Prefs.overlayPosLandscapeX = -1; Prefs.overlayPosLandscapeY = -1
+        hide(ctx)
+    }
+
+    private fun build(ctx: Context) {
+        val wm = ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val dark = isDark(ctx)
+        val teal = if (dark) 0xFF45A08F.toInt() else 0xFF27897A.toInt()
+        val cardColor = if (dark) 0xF21C1E22.toInt() else 0xF2FFFFFF.toInt()
+        val textColor = if (dark) 0xFFF5F5F7.toInt() else 0xFF1C1C1E.toInt()
+        val subColor = if (dark) 0xFFAAAAb2.toInt() else 0xFF6E6E76.toInt()
+        val sizeDp = Prefs.overlaySizeDp
+        val sizePx = dp(ctx, sizeDp.toFloat())
+        val scale = sizeDp / 150f
+        val l = Strings.current(ctx)
+
+        val frame = FrameLayout(ctx).apply {
+            background = GradientDrawable().apply {
+                cornerRadius = dp(ctx, 24f * scale).toFloat()
+                setColor(cardColor)
+                setStroke(dp(ctx, 1f), if (dark) 0x33FFFFFF else 0x1A000000)
+            }
+            elevation = dp(ctx, 10f).toFloat()
+        }
+
+        // 图标：背景水印模式（0）大图压在计时器后；纯文字图标选择时无图
+        val iconBmp = IslandNotifier.overlayIconBitmap(ctx)
+        if (Prefs.overlayIconMode == 0 && iconBmp != null) {
+            val wmSize = (sizePx * 0.66f).toInt()
+            val iv = ImageView(ctx).apply {
+                setImageBitmap(iconBmp)
+                alpha = 0.20f
+                scaleType = ImageView.ScaleType.CENTER_CROP
+            }
+            frame.addView(iv, FrameLayout.LayoutParams(wmSize, wmSize).apply {
+                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                topMargin = dp(ctx, 10f * scale)
+            })
+        }
+
+        val column = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(ctx, 12f * scale), dp(ctx, 10f * scale), dp(ctx, 12f * scale), dp(ctx, 10f * scale))
+        }
+
+        timerText = TextView(ctx).apply {
+            text = "0:20"
+            setTextColor(textColor)
+            typeface = Typeface.DEFAULT_BOLD
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 44f * scale)
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+        }
+        column.addView(timerText, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ).apply { gravity = Gravity.CENTER })
+
+        // 提示语行：图标在提示语旁模式（1）时小图标在文字左侧
+        val promptRow = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        if (Prefs.overlayIconMode == 1 && iconBmp != null) {
+            val iv = ImageView(ctx).apply {
+                setImageBitmap(iconBmp)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+            }
+            val s = dp(ctx, 20f * scale)
+            promptRow.addView(iv, LinearLayout.LayoutParams(s, s).apply {
+                rightMargin = dp(ctx, 6f * scale)
+            })
+        }
+        promptText = TextView(ctx).apply {
+            setTextColor(textColor)
+            typeface = Typeface.DEFAULT_BOLD
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f * scale)
+            gravity = Gravity.CENTER
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+        promptRow.addView(promptText, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ))
+        column.addView(promptRow)
+
+        val tip = TextView(ctx).apply {
+            text = l.restTip(Prefs.round)
+            setTextColor(subColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f * scale)
+            gravity = Gravity.CENTER
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+        column.addView(tip, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(ctx, 2f * scale) })
+
+        // 按钮行：跳过 / 暂停N分钟，与岛按钮同语义
+        val btnRow = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        fun pill(label: String, action: String): TextView = TextView(ctx).apply {
+            text = label
+            setTextColor(teal)
+            typeface = Typeface.DEFAULT_BOLD
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f * scale)
+            gravity = Gravity.CENTER
+            maxLines = 1
+            background = GradientDrawable().apply {
+                cornerRadius = dp(ctx, 999f).toFloat()
+                setColor(Color.TRANSPARENT)
+                setStroke(dp(ctx, 1.5f), teal)
+            }
+            setOnClickListener {
+                try {
+                    ctx.sendBroadcast(Intent(action).setPackage(ctx.packageName))
+                } catch (e: Exception) {
+                }
+                hide(ctx)
+            }
+        }
+        val btnH = dp(ctx, 34f * scale)
+        btnRow.addView(pill(l.skipRestShort, IslandNotifier.ACTION_SKIP_REST),
+            LinearLayout.LayoutParams(0, btnH, 1f))
+        btnRow.addView(pill(l.pauseForMin(Prefs.pauseMinutes), IslandNotifier.ACTION_PAUSE_FOR),
+            LinearLayout.LayoutParams(0, btnH, 1f).apply { leftMargin = dp(ctx, 8f * scale) })
+        column.addView(btnRow, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(ctx, 8f * scale) })
+
+        frame.addView(column, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+
+        val landscape = isLandscape(ctx)
+        val savedX = if (landscape) Prefs.overlayPosLandscapeX else Prefs.overlayPosPortraitX
+        val savedY = if (landscape) Prefs.overlayPosLandscapeY else Prefs.overlayPosPortraitY
+        val metrics = ctx.resources.displayMetrics
+        val lp = WindowManager.LayoutParams(
+            sizePx, sizePx,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = if (savedX >= 0) savedX else metrics.widthPixels - sizePx - dp(ctx, 12f)
+            y = if (savedY >= 0) savedY else dp(ctx, 48f)
+        }
+
+        // 拖动改位置（按钮自己消费触摸，不触发拖动）；松手保存，横竖屏分别记
+        var downRawX = 0f; var downRawY = 0f; var startX = 0; var startY = 0; var dragging = false
+        frame.setOnTouchListener { _, ev ->
+            when (ev.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = ev.rawX; downRawY = ev.rawY
+                    startX = lp.x; startY = lp.y; dragging = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = ev.rawX - downRawX; val dy = ev.rawY - downRawY
+                    if (!dragging && abs(dx) + abs(dy) > dp(ctx, 6f)) dragging = true
+                    if (dragging) {
+                        lp.x = (startX + dx).toInt().coerceIn(0, (metrics.widthPixels - sizePx).coerceAtLeast(0))
+                        lp.y = (startY + dy).toInt().coerceIn(0, (metrics.heightPixels - sizePx).coerceAtLeast(0))
+                        try { wm.updateViewLayout(frame, lp) } catch (e: Exception) { }
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (dragging) {
+                        if (isLandscape(ctx)) {
+                            Prefs.overlayPosLandscapeX = lp.x; Prefs.overlayPosLandscapeY = lp.y
+                        } else {
+                            Prefs.overlayPosPortraitX = lp.x; Prefs.overlayPosPortraitY = lp.y
+                        }
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+
+        wm.addView(frame, lp)
+        root = frame
+        params = lp
+    }
+}

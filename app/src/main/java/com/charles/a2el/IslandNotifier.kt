@@ -194,6 +194,24 @@ object IslandNotifier {
         }
     }
 
+    /** 全屏悬浮卡图标位图（1.0.1）：与岛图标同源；纯文字选择返回 null */
+    fun overlayIconBitmap(ctx: Context): Bitmap? {
+        return try {
+            when (Prefs.islandIconChoice) {
+                1 -> emojiBitmap(Prefs.islandEmoji.trim())
+                2 -> null
+                3 -> {
+                    val f = galleryIconFile(ctx)
+                    if (f.exists()) BitmapFactory.decodeFile(f.absolutePath)
+                    else BitmapFactory.decodeResource(ctx.resources, R.drawable.ic_island_eye)
+                }
+                else -> BitmapFactory.decodeResource(ctx.resources, R.drawable.ic_island_eye)
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun iconSourceName(): String = when (Prefs.islandIconChoice) {
         1 -> "emoji-bitmap"
         2 -> "text-only"
@@ -201,7 +219,7 @@ object IslandNotifier {
         else -> "default-eye"
     }
 
-    fun showRest(ctx: Context, restTotalSec: Long, progressSec: Long = 0L) {
+    fun showRest(ctx: Context, restTotalSec: Long, progressSec: Long = 0L, overlayForce: Boolean = false) {
         ensureChannel(ctx)
         val l = Strings.current(ctx)
         // 0.9.7-beta：长休息时标题前缀「长休息」，胶囊窗口同样以前缀开头（只滚一遍）
@@ -393,6 +411,8 @@ object IslandNotifier {
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         // 审计修复（1.0-beta）：通知权限被关时 notify 会抛 SecurityException，包一层不让调用方崩掉
         try { nm.notify(NOTIF_ID, notification) } catch (e: Exception) { }
+        // 1.0.1 全屏悬浮提醒：与岛同步浮出/更新（每秒重发时只更新倒计时）
+        OverlayReminder.showOrUpdate(ctx, remainSec, force = overlayForce)
     }
 
     /** beta.16 重编3: 休息小倒计时每秒更新（重发同 ID，内容行「剩余」走字） */
@@ -409,7 +429,7 @@ object IslandNotifier {
      */
     fun showTest(ctx: Context) {
         cancel(ctx)
-        showRest(ctx, TimerEngine.restTargetSec())
+        showRest(ctx, TimerEngine.restTargetSec(), overlayForce = true)
         feedbackStart(ctx)
         try {
             val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -753,6 +773,7 @@ object IslandNotifier {
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.cancel(NOTIF_ID)
         } catch (e: Exception) { }
+        OverlayReminder.hide(ctx)
     }
 
     /** 振动预设波形（毫秒，首位为延迟）；名称在 L.vibPresetNames 里本地化 */

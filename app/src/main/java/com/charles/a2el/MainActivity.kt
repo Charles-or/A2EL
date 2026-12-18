@@ -1722,6 +1722,10 @@ private fun SettingsPage(
     var sleepStartMinute by remember { mutableIntStateOf(Prefs.sleepStartMin % 60) }
     var sleepEndHour by remember { mutableIntStateOf(Prefs.sleepEndMin / 60) }
     var sleepEndMinute by remember { mutableIntStateOf(Prefs.sleepEndMin % 60) }
+    // 全屏悬浮提醒（1.0.1）
+    var overlayEnabled by remember { mutableStateOf(Prefs.overlayEnabled) }
+    var overlaySizeDp by remember { mutableIntStateOf(Prefs.overlaySizeDp) }
+    var overlayIconMode by remember { mutableIntStateOf(Prefs.overlayIconMode) }
     // 🍊彩蛋：关于页版本号连点 10 次（2 秒内）掉落；orangeRainKey 变化即重播一次
     var versionTaps by remember { mutableIntStateOf(0) }
     var lastVersionTapMs by remember { mutableLongStateOf(0L) }
@@ -1940,6 +1944,54 @@ private fun SettingsPage(
             }
         }
     }
+    val overlayCard: @Composable () -> Unit = {
+        CardBox(glass, dark) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                GroupTitle(l.overlayTitle, text)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        BodyText(l.overlayDesc, sub)
+                    }
+                    Switch(checked = overlayEnabled, onCheckedChange = {
+                        overlayEnabled = it; Prefs.overlayEnabled = it
+                        if (it && !Settings.canDrawOverlays(ctx)) {
+                            try {
+                                ctx.startActivity(
+                                    Intent(
+                                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                        Uri.parse("package:" + ctx.packageName)
+                                    )
+                                )
+                            } catch (e: Exception) { }
+                        }
+                        if (!it) OverlayReminder.hide(ctx)
+                    }, colors = CouiSwitchDefaults.colors(accent, dark))
+                }
+                if (overlayEnabled) {
+                    // permTick 变化（从系统设置返回）时重读权限状态
+                    val hasPerm = remember(permTick) { Settings.canDrawOverlays(ctx) }
+                    if (!hasPerm) HintText(l.overlayPermNeeded, accent)
+                    NumberInputRow(l.overlaySize, overlaySizeDp, "dp", 120..220, text, sub, accent, step = 10) { v ->
+                        overlaySizeDp = v; Prefs.overlaySizeDp = v
+                    }
+                    SegmentedControl(
+                        modifier = Modifier.fillMaxWidth(),
+                        labels = listOf(l.overlayIconBg, l.overlayIconBeside, l.overlayIconHidden),
+                        selectedIndex = overlayIconMode,
+                        onSelected = { overlayIconMode = it; Prefs.overlayIconMode = it },
+                        backdrop = backdrop,
+                        dark = dark,
+                        indicatorColor = accent,
+                        themeTint = accent
+                    )
+                    PillButton(l.overlayResetPos, sub.copy(alpha = 0.25f), text, Modifier.fillMaxWidth()) {
+                        OverlayReminder.resetPosition(ctx)
+                    }
+                    HintText(l.overlayHint, sub)
+                }
+            }
+        }
+    }
     val tileCard: @Composable () -> Unit = {
         CardBox(glass, dark) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2063,7 +2115,7 @@ private fun SettingsPage(
     Box(Modifier.fillMaxSize()) {
         PageScaffold(mode, bottomPad) {
             PageTitle(l.navSettings, text)
-            AdaptiveCards(mode, listOf(appearanceCard, languageCard, permCard, longOffCard, sleepCard, tileCard, enhanceCard, backupCard, aboutCard))
+            AdaptiveCards(mode, listOf(appearanceCard, languageCard, permCard, longOffCard, sleepCard, overlayCard, tileCard, enhanceCard, backupCard, aboutCard))
         }
         if (orangeRainKey > 0) OrangeRain(key = orangeRainKey) { orangeRainKey = 0 }
     }

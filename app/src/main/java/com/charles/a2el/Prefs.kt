@@ -130,6 +130,29 @@ object Prefs {
         get() = _sp.getInt("soundVolumePct", 100)
         set(v) = _sp.edit().putInt("soundVolumePct", v.coerceIn(0, 150)).apply()
 
+    // ---- 全屏悬浮提醒（1.0.1，Liu 2026-12-18 定）：默认关，需悬浮窗权限 ----
+    var overlayEnabled: Boolean
+        get() = _sp.getBoolean("overlayEnabled", false)
+        set(v) = _sp.edit().putBoolean("overlayEnabled", v).apply()
+    var overlaySizeDp: Int // 方形卡边长，默认 150，范围 120-220
+        get() = _sp.getInt("overlaySizeDp", 150)
+        set(v) = _sp.edit().putInt("overlaySizeDp", v.coerceIn(120, 220)).apply()
+    var overlayIconMode: Int // 0 背景水印 1 提示语旁 2 隐藏
+        get() = _sp.getInt("overlayIconMode", 0)
+        set(v) = _sp.edit().putInt("overlayIconMode", v.coerceIn(0, 2)).apply()
+    var overlayPosPortraitX: Int // 竖屏位置 px，-1=默认右上角（不进备份）
+        get() = _sp.getInt("overlayPosPortraitX", -1)
+        set(v) = _sp.edit().putInt("overlayPosPortraitX", v).apply()
+    var overlayPosPortraitY: Int
+        get() = _sp.getInt("overlayPosPortraitY", -1)
+        set(v) = _sp.edit().putInt("overlayPosPortraitY", v).apply()
+    var overlayPosLandscapeX: Int
+        get() = _sp.getInt("overlayPosLandscapeX", -1)
+        set(v) = _sp.edit().putInt("overlayPosLandscapeX", v).apply()
+    var overlayPosLandscapeY: Int
+        get() = _sp.getInt("overlayPosLandscapeY", -1)
+        set(v) = _sp.edit().putInt("overlayPosLandscapeY", v).apply()
+
     val workSeconds: Long get() = workMinutes.toLong() * 60L
     val restSeconds: Long get() = restSecondsCustom.toLong()
     val longBreakSeconds: Long get() = longBreakSecondsCustom.toLong()
@@ -183,6 +206,7 @@ object Prefs {
         o.put("vibCustomStart", vibCustomStart); o.put("vibCustomEnd", vibCustomEnd)
         o.put("soundUriStart", soundUriStart); o.put("soundUriEnd", soundUriEnd)
         o.put("soundVolumePct", soundVolumePct)
+        o.put("overlayEnabled", overlayEnabled); o.put("overlaySizeDp", overlaySizeDp); o.put("overlayIconMode", overlayIconMode)
         // 相册图标只存选项不存图片本身；恢复后若本地无图则回退默认（见 IslandNotifier）
         return o.toString(2)
     }
@@ -219,6 +243,9 @@ object Prefs {
         soundUriStart = o.optString("soundUriStart", "")
         soundUriEnd = o.optString("soundUriEnd", "")
         soundVolumePct = o.optInt("soundVolumePct", 100)
+        overlayEnabled = o.optBoolean("overlayEnabled", false)
+        overlaySizeDp = o.optInt("overlaySizeDp", 150)
+        overlayIconMode = o.optInt("overlayIconMode", 0)
         true
     } catch (e: Exception) { false }
 }
