@@ -244,7 +244,7 @@ data class L(
     fun screenOffMinutes(min: Long): String =
         if (isEnglish) "Screen off for $min min" else "已息屏 $min 分钟"
     fun screenOffQuestion(): String =
-        if (isEnglish) "Resume, restart, or start rest?" else "继续计时、重新计时还是进入休息？"
+        if (isEnglish) "Resume, restart, or rest?" else "继续计时、重新计时还是进入休息？"
     fun restoreOk(): String =
         if (isEnglish) "Restored — takes effect after reopening the page (gallery icon isn't restored)"
         else "恢复成功，重启页面后生效（相册图片本身不随备份恢复）"
@@ -534,7 +534,7 @@ val LEn = L(
     skipRestShort = "Skip",
     continueTiming = "Resume",
     restartTiming = "Restart",
-    restNow = "Start rest",
+    restNow = "Rest",
     fgsChannelName = "Timer running",
     fgsChannelDesc = "Eye-care timer status",
     fgsTitle = "A2EL running",
