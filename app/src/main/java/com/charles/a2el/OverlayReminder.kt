@@ -69,11 +69,11 @@ object OverlayReminder {
     @Volatile private var lastRootCheckMs = 0L
     @Volatile private var rootCheckRunning = false
 
-    /** root 全屏检测节流：只在休息期间查，15 秒一次（20 秒休息约查 1–2 次）；失败后 60 秒内不重试。 */
+    /** root 全屏检测节流：只在休息期间查，3 秒一次（20 秒休息约查 7 次，单次几十至一两百毫秒）；失败后 60 秒内不重试。 */
     private fun maybeCheckFullscreenViaRoot() {
         if (!Prefs.rootEnhance || rootCheckRunning) return
         val now = System.currentTimeMillis()
-        val interval = if (rootFullscreen == null && lastRootCheckMs > 0) 60_000L else 15_000L
+        val interval = if (rootFullscreen == null && lastRootCheckMs > 0) 60_000L else 3_000L
         if (now - lastRootCheckMs < interval) return
         lastRootCheckMs = now
         rootCheckRunning = true
