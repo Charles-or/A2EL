@@ -372,8 +372,8 @@ object OverlayReminder {
                 promptPhase = 1
                 // 双层同时交叉淡化（Liu 2026-12-18）：图标固定不动，只淡文字层
                 // 切换开始先停副提示滚动、主提示语重置到开头静止，淡入结束后再开始滚动
+                // 副提示在当前位置静止淡出，不重置（重置会跳一下）
                 scrollRunnable?.let { scrollHandler.removeCallbacks(it) }; scrollRunnable = null
-                tipText?.scrollTo(0, 0)
                 promptText?.text = mainPrompt
                 promptText?.scrollTo(0, 0)
                 tipText?.animate()?.alpha(0f)?.setDuration(420L)
