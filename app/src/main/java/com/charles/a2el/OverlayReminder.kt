@@ -193,6 +193,7 @@ object OverlayReminder {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f * scale)
             gravity = Gravity.CENTER
             maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
             background = GradientDrawable().apply {
                 cornerRadius = dp(ctx, 999f).toFloat()
                 setColor(Color.TRANSPARENT)
@@ -209,7 +210,7 @@ object OverlayReminder {
         val btnH = dp(ctx, 34f * scale)
         btnRow.addView(pill(l.skipRestShort, IslandNotifier.ACTION_SKIP_REST),
             LinearLayout.LayoutParams(0, btnH, 1f))
-        btnRow.addView(pill(l.pauseForMin(Prefs.pauseMinutes), IslandNotifier.ACTION_PAUSE_FOR),
+        btnRow.addView(pill(l.pauseForMinShort(Prefs.pauseMinutes), IslandNotifier.ACTION_PAUSE_FOR),
             LinearLayout.LayoutParams(0, btnH, 1f).apply { leftMargin = dp(ctx, 8f * scale) })
         column.addView(btnRow, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
