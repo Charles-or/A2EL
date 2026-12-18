@@ -26,8 +26,8 @@ android {
         minSdk = 31
         targetSdk = 36
         versionCode = buildNumber
-        // 首发版本号 1.0.0+commit短号（Liu 2026-12-12 定），构建时读 git HEAD
-        versionName = "1.0.1" + try {
+        // 版本号 基础版本+commit短号（Liu 2026-12-12 定），构建时读 git HEAD
+        versionName = "1.1" + try {
             val hash = providers.exec {
                 commandLine("git", "rev-parse", "--short", "HEAD")
                 workingDir = rootProject.projectDir

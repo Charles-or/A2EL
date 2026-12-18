@@ -40,9 +40,10 @@ it counts screen-on time only, and after 20 minutes of screen time it pops up an
 
 ### Reminders
 - Android 16+ Live Update island presentation; Chinese OEM systems such as HyperOS and ColorOS can also show it as an island this way; falls back to a standard notification when unsupported
-- Long screen-off prompt: after a long screen-off, turning the screen on asks "Continue / Restart / Start rest", defaulting to continue after 15 seconds — handy when you were looking at another device while this screen was off
+- Long screen-off prompt: after a long screen-off, turning the screen on asks "Continue / Restart / Rest", defaulting to continue after 15 seconds — handy when you were looking at another device while this screen was off
 - Independent feedback for rest start/end: 5 vibration presets + custom patterns, 8 built-in sounds + custom, independent volume, media audio channel, headphones-only when plugged in
 - Sounds gently duck other audio before playing — no grabbing, no blasting
+- Fullscreen overlay reminder (optional, off by default): when fullscreen games/videos cover the island, a small square card floats during rests (timer as the main element, icon as background watermark / beside the prompt / hidden, top-right 150dp by default, draggable, resizable, theme follows the app)
 
 ### Interface
 - Quick Settings tile: tap to start/pause, long-press for a floating panel (ring timer + settings, blurred background)
@@ -84,6 +85,7 @@ A2EL has **no network permission** and collects no data. These are the only perm
 | Boot completed | Restore timer state after reboot |
 | Vibration | Rest start/end vibration feedback |
 | Battery optimization exemption | Prevent the system from freezing the app and delaying reminders (optional) |
+| Display over other apps | Fullscreen overlay reminder card (optional, off by default) |
 
 ## 🔨 Build
 
