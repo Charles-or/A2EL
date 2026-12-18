@@ -73,6 +73,8 @@ object OverlayReminder {
             val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
             if (!pm.isInteractive) { hide(ctx); return }
             if (!force && AppForeground.resumed) { hide(ctx); return }
+            // 土办法判定（Liu 2026-12-18）：只在横屏浮卡，避免与岛重复提醒；root 真全屏检测后续加强
+            if (!force && !isLandscape(ctx)) { hide(ctx); return }
             forceShow = force
             val sig = "${Prefs.overlaySizeDp}|${Prefs.overlayIconMode}|${isDark(ctx)}|${Prefs.islandIconChoice}|${Prefs.language}"
             if (root == null || sig != signature) {
