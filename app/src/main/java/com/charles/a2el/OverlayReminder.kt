@@ -371,7 +371,11 @@ object OverlayReminder {
                 if (root == null) return@Runnable
                 promptPhase = 1
                 // 双层同时交叉淡化（Liu 2026-12-18）：图标固定不动，只淡文字层
+                // 切换开始先停副提示滚动、主提示语重置到开头静止，淡入结束后再开始滚动
+                scrollRunnable?.let { scrollHandler.removeCallbacks(it) }; scrollRunnable = null
+                tipText?.scrollTo(0, 0)
                 promptText?.text = mainPrompt
+                promptText?.scrollTo(0, 0)
                 tipText?.animate()?.alpha(0f)?.setDuration(420L)
                     ?.setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
                     ?.withEndAction { tipText?.visibility = View.GONE }?.start()
